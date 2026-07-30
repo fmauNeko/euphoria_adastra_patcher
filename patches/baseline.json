@@ -1,0 +1,520 @@
+{
+  "files": [
+    {
+      "path": "shaders/dimension.properties",
+      "sha256": "bf8be7f0cbbbebc996cce9bad3adc7a72d39ed28c3128e6f4b7c0b189de06f12",
+      "size": 4349
+    },
+    {
+      "path": "shaders/lib/atmospherics/auroraBorealisVisibility.glsl",
+      "sha256": "2e3e4dec52970db33698dcac417b991a5075c1d6da4e2435d68e8327f868f033",
+      "size": 1551
+    },
+    {
+      "path": "shaders/lib/atmospherics/clouds/mainClouds.glsl",
+      "sha256": "77fc21a4b1a2d34eb6c2d06282d24054fa6eea38dac823386ac24f39f4cf7159",
+      "size": 8388
+    },
+    {
+      "path": "shaders/lib/atmospherics/fog/mainFog.glsl",
+      "sha256": "3166190277b9d71d108b4bb810a880de680805f5f5565a53493ce6593f920506",
+      "size": 10290
+    },
+    {
+      "path": "shaders/lib/atmospherics/nightNebula.glsl",
+      "sha256": "9e651038e9f80eb4c81d64828bc8232d79398f18404fb1d56f89d8bec09637ae",
+      "size": 6894
+    },
+    {
+      "path": "shaders/lib/atmospherics/rainbow.glsl",
+      "sha256": "8276b484baad5f8e590f09fc4f83f6c352238b89703acc3e61014aa3c1585dab",
+      "size": 3280
+    },
+    {
+      "path": "shaders/lib/atmospherics/stars.glsl",
+      "sha256": "b1e488b10bae3bb52bf72e062bf9403fd58c4f7bf9a75265b1600f8ce58b9b03",
+      "size": 3974
+    },
+    {
+      "path": "shaders/lib/atmospherics/volumetricLight/volumetricLight.glsl",
+      "sha256": "7634c7b6bd130a56e445e9443158a46c4ace284df72a74823a35f2e4a4fc8806",
+      "size": 16879
+    },
+    {
+      "path": "shaders/lib/colors/colorMultipliers.glsl",
+      "sha256": "d43e8765c584c1233e382eaf88c9fc28631083f03a3b96231e93f5acfe72a06f",
+      "size": 2937
+    },
+    {
+      "path": "shaders/lib/colors/lightAndAmbientColors.glsl",
+      "sha256": "07a94fc41c031bf770f018bef59927c33ff16c3102a66640eedda88363840c38",
+      "size": 5857
+    },
+    {
+      "path": "shaders/lib/colors/skyColors.glsl",
+      "sha256": "0bafc4525a7bc51d64d6c1769e207eda00154167ce9219149d32d7efec699cad",
+      "size": 4192
+    },
+    {
+      "path": "shaders/lib/common.glsl",
+      "sha256": "b759664b830a4eb97c83336cb7fa255a62255b91a3147f247a95477fce31aa88",
+      "size": 52075
+    },
+    {
+      "path": "shaders/program/gbuffers_skybasic.glsl",
+      "sha256": "d143bcc96e6e21cbe01a6085155eeddf374d02f009ed509b6fdc1694ab58134c",
+      "size": 9978
+    },
+    {
+      "path": "shaders/program/gbuffers_weather.glsl",
+      "sha256": "2d29a5ca8cac9080c2ae3b300e0188af0b0b88f13499190cdda4692c8aa345a1",
+      "size": 5867
+    },
+    {
+      "path": "shaders/shaders.properties",
+      "sha256": "80fbd89cb152f0d8876b6ec16a77d48bd0f3f7546c3c166ea38da4ca4a516e16",
+      "size": 70001
+    },
+    {
+      "path": "shaders/world0/clrwl_gbuffers.fsh",
+      "sha256": "3ec27c2eeb23d8fe698f3f9dd92a81a9505e756b18062a6a3c85e7bfadd6bc95",
+      "size": 160
+    },
+    {
+      "path": "shaders/world0/clrwl_gbuffers.vsh",
+      "sha256": "701fdf23d09ecc001219b7719ab45d3d1d9b1680ab0cabcaadef9804857e2daa",
+      "size": 158
+    },
+    {
+      "path": "shaders/world0/clrwl_gbuffers_damagedblock.fsh",
+      "sha256": "6d5b5ffb0a94a7f4053690959acf3692a09c4200f1d0715ae296ba0fc8189435",
+      "size": 170
+    },
+    {
+      "path": "shaders/world0/clrwl_gbuffers_damagedblock.vsh",
+      "sha256": "a162cb015f22b123d9a42feb2e2e318c4c44486dba6257c8b558d2a7e60768bc",
+      "size": 168
+    },
+    {
+      "path": "shaders/world0/clrwl_gbuffers_translucent.fsh",
+      "sha256": "bd45e4e51b81f1c1508a2fea98971b06e8e2bd05f09133b252ffd345a5d062e8",
+      "size": 168
+    },
+    {
+      "path": "shaders/world0/clrwl_gbuffers_translucent.vsh",
+      "sha256": "c57788b28df127d05f85388add571ef58b63ed2af1aa3844ba8bf8316e5bd48a",
+      "size": 166
+    },
+    {
+      "path": "shaders/world0/clrwl_shadow.fsh",
+      "sha256": "16161e3e82f4fea794e1fd934b0d9e949a552126e7408a6494e57deba34be8f0",
+      "size": 138
+    },
+    {
+      "path": "shaders/world0/clrwl_shadow.vsh",
+      "sha256": "301937c967884cdda1767648e881f1affd488380f691a87213f37bd6cab579b4",
+      "size": 136
+    },
+    {
+      "path": "shaders/world0/composite.fsh",
+      "sha256": "86c27551c0f8a28c38fe7610de757b891407c0ecd84fc17a6569b093a15111a6",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/composite.vsh",
+      "sha256": "314cfffc1fa4fea6392e02b33e2fbc23f4c7b015b9a71f5346c22f10f9dff149",
+      "size": 115
+    },
+    {
+      "path": "shaders/world0/composite1.fsh",
+      "sha256": "caf4237c9f3a53d78b18c5ae73650a301e3fd2ba5220d8458614c370156b4c8f",
+      "size": 119
+    },
+    {
+      "path": "shaders/world0/composite1.vsh",
+      "sha256": "eb54c4158af328c6515d0294141b9e26d7d76742fab868f3aafb74e5cc71b1cb",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/composite2.fsh",
+      "sha256": "a6d4d061bce23a484452e14afe7f7d143bb124dde52b460ef7563c02443c3d88",
+      "size": 119
+    },
+    {
+      "path": "shaders/world0/composite2.vsh",
+      "sha256": "eaea2d461f0a7225def8979f81091777ed513665983b3dffa84d70a58a9867f3",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/composite3.fsh",
+      "sha256": "e282bc2758bc6fd9ef1cf7cd8bacd6e9015515f28fff01de39e07a76dcc35fec",
+      "size": 119
+    },
+    {
+      "path": "shaders/world0/composite3.vsh",
+      "sha256": "cb17aefc55105cfe94ac579c69136a87d06503b9eb2f529240e22ce6107741a6",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/composite4.fsh",
+      "sha256": "eda8f9da0165b6aa1b6d3cf9156ff57a825b1eac768a4864ab026697badb5a6f",
+      "size": 119
+    },
+    {
+      "path": "shaders/world0/composite4.vsh",
+      "sha256": "4ff96b76837f717cdb080677f88c1ec99163ddd9149c6d4172375ac7dc0aa78d",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/composite5.fsh",
+      "sha256": "bf0c524778a86b30344cb9b7b1453af9efab55feefa4d2963e5e85d3d87c649c",
+      "size": 119
+    },
+    {
+      "path": "shaders/world0/composite5.vsh",
+      "sha256": "0a6fa6aefba93f6f8437291b92fccabbb90f98dec897e43b4898c4e8b9ea4288",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/composite6.fsh",
+      "sha256": "f050175a252d167f750a04654ee9a5956c0f8a9fcb949e29663f1d072989953f",
+      "size": 119
+    },
+    {
+      "path": "shaders/world0/composite6.vsh",
+      "sha256": "d06ad445b901026be912d052dbff1f174ea821715f0f659f5a0916ba715e1bbf",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/composite7.fsh",
+      "sha256": "dbf0c23c53593a67c99b447f10e89c2d9edd915357e0bd302952b23b0e9d2abe",
+      "size": 119
+    },
+    {
+      "path": "shaders/world0/composite7.vsh",
+      "sha256": "5602d5b85c64264e1384b74682669d61652b69a5b6c34e509e34dc5a6be42b3f",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/composite8.fsh",
+      "sha256": "43b79deeca0d9d591f7e1dd7f403ebeb753ff6ec3663bed89c25df425d638102",
+      "size": 119
+    },
+    {
+      "path": "shaders/world0/composite8.vsh",
+      "sha256": "69d9603993e0657f5e0ff380b320402c9c04108bdce3a6a2b2733c0012f34eed",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/composite9.fsh",
+      "sha256": "a3aeca66419b01f93a82014f3f313a6b20d1048285d4b76762c82d281846fdc1",
+      "size": 119
+    },
+    {
+      "path": "shaders/world0/composite9.vsh",
+      "sha256": "77bd1976eced7ab0450ae6ee3ed58f62d69032be31edb377d652b2e41fc58c41",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/deferred1.fsh",
+      "sha256": "05d5c59a614e9cc45d1238200fff7f6cb3d9b831ac51ac622134de379b89aa52",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/deferred1.vsh",
+      "sha256": "d5b4424994012b183665becfb3f98744dde3610f38a82f2a9e2b122aa6348d2b",
+      "size": 115
+    },
+    {
+      "path": "shaders/world0/dh_terrain.fsh",
+      "sha256": "4e886f58170cf843958656afe0cd8354807dab9556198f99218b9692d4d703f3",
+      "size": 119
+    },
+    {
+      "path": "shaders/world0/dh_terrain.vsh",
+      "sha256": "3fd4e482b6ce9d5ca81e19a349a2a53f5de54370032ddb0a4b841ff38f1fbddb",
+      "size": 117
+    },
+    {
+      "path": "shaders/world0/dh_water.fsh",
+      "sha256": "6e6c6ab7d00e175ee2aa71395a988e3fad5b7389e1ae380466871ea77dca623e",
+      "size": 115
+    },
+    {
+      "path": "shaders/world0/dh_water.vsh",
+      "sha256": "8c3fb62d9c830afd0d819dbbf5f4f57828db6022e63a0b988aaaeb2498dc6ac8",
+      "size": 113
+    },
+    {
+      "path": "shaders/world0/final.fsh",
+      "sha256": "a31fb000ae6dd1f963f44ff2cd238af3583d46a696c998f8e33762c569d9738f",
+      "size": 109
+    },
+    {
+      "path": "shaders/world0/final.vsh",
+      "sha256": "0b8b251baf8bb331b2e19612922a1631bc7de169808f85eafffa0a8a6be92a2a",
+      "size": 107
+    },
+    {
+      "path": "shaders/world0/gbuffers_armor_glint.fsh",
+      "sha256": "82f6350305fb70eb0d892a917554f78cfa829302416a57c548dae8959dc61a6b",
+      "size": 139
+    },
+    {
+      "path": "shaders/world0/gbuffers_armor_glint.vsh",
+      "sha256": "6b5c2b67c668de1b8ea991f90922ac05d42b03d2a32a8e53a857c460e3a24fd2",
+      "size": 137
+    },
+    {
+      "path": "shaders/world0/gbuffers_basic.fsh",
+      "sha256": "0afdc00384f4ee3fad365e04a85e4402781b61107f8d289642736de28f8e7048",
+      "size": 129
+    },
+    {
+      "path": "shaders/world0/gbuffers_basic.vsh",
+      "sha256": "07793007038554da622ac5af82612f969902d0f9a9b480574795f386d8555ddc",
+      "size": 125
+    },
+    {
+      "path": "shaders/world0/gbuffers_beaconbeam.fsh",
+      "sha256": "e573fbf99a0dcd93b9e02636181b2e7d996952d1baed26a1df122f618f722151",
+      "size": 137
+    },
+    {
+      "path": "shaders/world0/gbuffers_beaconbeam.vsh",
+      "sha256": "76389f7e9ee681ece47d2cd1888cee097bb31de48ad294e003b578b7a4862912",
+      "size": 135
+    },
+    {
+      "path": "shaders/world0/gbuffers_block.fsh",
+      "sha256": "8394f01095f34310d90c36bbfefe4eb5027b28ad6c886b5eda053d4ed26342f1",
+      "size": 127
+    },
+    {
+      "path": "shaders/world0/gbuffers_block.vsh",
+      "sha256": "4fb14cf077e2e925acfd7ea4eb8a873e2ffa978a29221a77bcdb3f11f6bec255",
+      "size": 125
+    },
+    {
+      "path": "shaders/world0/gbuffers_block_translucent.fsh",
+      "sha256": "65ca290c7b0ea5109b773330d7c708d846ada19c09b926a914777a9ac84725de",
+      "size": 139
+    },
+    {
+      "path": "shaders/world0/gbuffers_block_translucent.vsh",
+      "sha256": "c6b491ee418d6fe982a948d0f18c2bca9a46216cec515900283c2a09eb6e7790",
+      "size": 159
+    },
+    {
+      "path": "shaders/world0/gbuffers_clouds.fsh",
+      "sha256": "969525f83d4b4ad212dbdf154d2709e5a50463b73b6762f4d2e641b37ab84edf",
+      "size": 129
+    },
+    {
+      "path": "shaders/world0/gbuffers_clouds.vsh",
+      "sha256": "b81da2a75ebd78f15ed7f25902d607adc45a0eef70d51d613dc1cc03f8f1e5b8",
+      "size": 127
+    },
+    {
+      "path": "shaders/world0/gbuffers_damagedblock.fsh",
+      "sha256": "31bb0e5d2fa54b9604de4f4e691eeace87e727ca061b36b1e65b6fcfc3008b37",
+      "size": 141
+    },
+    {
+      "path": "shaders/world0/gbuffers_damagedblock.vsh",
+      "sha256": "6b14792bb575f5f9ddff3cae67cfac2eb0a0f6ceb8417f9d74215536fe5c3de6",
+      "size": 139
+    },
+    {
+      "path": "shaders/world0/gbuffers_entities.fsh",
+      "sha256": "d2ff3fd16cabbb8820c5771a5e320c55910dd3ab422113a851d2c1e0bc572a57",
+      "size": 133
+    },
+    {
+      "path": "shaders/world0/gbuffers_entities.vsh",
+      "sha256": "2029c06fd3cb48cecab40b94c0a5c3e963fcf281ea9d2f22156bb272b6f58f99",
+      "size": 131
+    },
+    {
+      "path": "shaders/world0/gbuffers_entities_glowing.fsh",
+      "sha256": "2d53a8393766e1f92e72e7dd2bb7c5a1108c2ee05f1f1200346c63135f05f46a",
+      "size": 168
+    },
+    {
+      "path": "shaders/world0/gbuffers_entities_glowing.vsh",
+      "sha256": "c90830430f7b4df544d5fb4af98f7dcbf20bf9d94f5765c0ffcebcaa72dd3cdf",
+      "size": 166
+    },
+    {
+      "path": "shaders/world0/gbuffers_entities_translucent.fsh",
+      "sha256": "dccb31bdbd2281114110f9ee7e6a04d4768f8a7b071f3acc267cf189a367e5a1",
+      "size": 170
+    },
+    {
+      "path": "shaders/world0/gbuffers_entities_translucent.vsh",
+      "sha256": "c0193e8d533f9f03c407f570f2abda895092ed20d7492682b0438d09f83c01b6",
+      "size": 168
+    },
+    {
+      "path": "shaders/world0/gbuffers_hand.fsh",
+      "sha256": "f2f8f8a6e24dc8e47a40a97560667e3e86f0243f4da74ff4431fd4eeb4c485fe",
+      "size": 125
+    },
+    {
+      "path": "shaders/world0/gbuffers_hand.vsh",
+      "sha256": "7e065c6247a9d2a83cc435fb83a909659a2e5d194ce5456d94d2fae847814ec5",
+      "size": 123
+    },
+    {
+      "path": "shaders/world0/gbuffers_lightning.fsh",
+      "sha256": "a155bb548423ba3704e812dddaf801f7f0c7c28922cd9d670525625b1561529c",
+      "size": 135
+    },
+    {
+      "path": "shaders/world0/gbuffers_lightning.vsh",
+      "sha256": "6f0098b5e2b7e7f632910b763cee4f544faf3411ddafa9a189d3594bf0f0531c",
+      "size": 133
+    },
+    {
+      "path": "shaders/world0/gbuffers_line.fsh",
+      "sha256": "ed079aff5256be28751485e73cf46ab3e35e630cf632f07357e12d96312db710",
+      "size": 150
+    },
+    {
+      "path": "shaders/world0/gbuffers_line.vsh",
+      "sha256": "d068fd9e4e7af2655cc0e0b7645b21db9f7bc8d35ceb0e817f97fdc7d4975b2b",
+      "size": 148
+    },
+    {
+      "path": "shaders/world0/gbuffers_skybasic.fsh",
+      "sha256": "e797abd4504d5f01b90241b9693d6fe086622be398dbfbbc31da82a11e493bb3",
+      "size": 133
+    },
+    {
+      "path": "shaders/world0/gbuffers_skybasic.vsh",
+      "sha256": "a191e6a57bcf0622936951b12139c74873c4b23aaf5e4a8e3beb18cca4e7cddf",
+      "size": 131
+    },
+    {
+      "path": "shaders/world0/gbuffers_skytextured.fsh",
+      "sha256": "4db8425b28d6823d887382c440400f0d5a56d8151a0ac0d2787c9e1f4cac85f1",
+      "size": 139
+    },
+    {
+      "path": "shaders/world0/gbuffers_skytextured.vsh",
+      "sha256": "d43076b1fc5a12f7821af4e7d53180850b397bdb5e9a97a19faeb66e9cf4b5d2",
+      "size": 137
+    },
+    {
+      "path": "shaders/world0/gbuffers_spidereyes.fsh",
+      "sha256": "777b54bda3ef9f80aab5a61e3c1eb87d10bd36fd1a5c67a7cb012af075cfd0d2",
+      "size": 137
+    },
+    {
+      "path": "shaders/world0/gbuffers_spidereyes.vsh",
+      "sha256": "5d124aed6a7a4c07ea9a9b26f42b379a968d7b4059987ca13e28a3cbf2f0d2e9",
+      "size": 135
+    },
+    {
+      "path": "shaders/world0/gbuffers_terrain.fsh",
+      "sha256": "bcae88267bed16a24cb4661a4820abab3d751a6ae7156e2f3d0e804330aa9c5a",
+      "size": 131
+    },
+    {
+      "path": "shaders/world0/gbuffers_terrain.vsh",
+      "sha256": "2af78a57feed4370178ff7309d33d08f2d4500e467377f57e3df1df5b340a413",
+      "size": 129
+    },
+    {
+      "path": "shaders/world0/gbuffers_textured.fsh",
+      "sha256": "41e0283e21c69a9401ebd9ccc4b5b5d13ab5b37a1e3896daec059d1a60af0b6a",
+      "size": 133
+    },
+    {
+      "path": "shaders/world0/gbuffers_textured.vsh",
+      "sha256": "4ad7095765d9284a504a8d3c7449bfd3ad5072405fdd210480462089c99a506b",
+      "size": 131
+    },
+    {
+      "path": "shaders/world0/gbuffers_voxels.fsh",
+      "sha256": "63cab37818537999835418be9ef810b30f13469ef8995bb52f381b97b6659177",
+      "size": 170
+    },
+    {
+      "path": "shaders/world0/gbuffers_voxels.vsh",
+      "sha256": "c13b677be1beaf20fed83c929215e75ab219b24e3afa2b528c799094e1fc4516",
+      "size": 168
+    },
+    {
+      "path": "shaders/world0/gbuffers_water.fsh",
+      "sha256": "893fac013538ad81d2b79ea58d1aad970e31bc6ea8e40ee02244db2b03096be2",
+      "size": 127
+    },
+    {
+      "path": "shaders/world0/gbuffers_water.vsh",
+      "sha256": "fa9beeee0d2f5837fe5f9bdd20b614f5d39707f8c1ab1c5965ef0d6291c54ff6",
+      "size": 125
+    },
+    {
+      "path": "shaders/world0/gbuffers_weather.fsh",
+      "sha256": "4f9a83ef90cfb59af69540177591524741c20e22a08a419221569f928107a964",
+      "size": 131
+    },
+    {
+      "path": "shaders/world0/gbuffers_weather.vsh",
+      "sha256": "9b495d62b7e327168c2aa9ef93653447770a6cf9641b96685cbf80330c96425e",
+      "size": 129
+    },
+    {
+      "path": "shaders/world0/prepare.fsh",
+      "sha256": "dac50917fd925d9ff0b3c70720c965c4abcebc6be3e2858944d8c4e0e8a24fa0",
+      "size": 113
+    },
+    {
+      "path": "shaders/world0/prepare.vsh",
+      "sha256": "98e33760b37d1386b3c44e3b7de82ecf3b87b7d513cc4f52363a888f9b78bc21",
+      "size": 111
+    },
+    {
+      "path": "shaders/world0/shadow.fsh",
+      "sha256": "5d71d587c230f9a14777ea165ad8209dc4f6a177058762c17610fd1a0ec09ace",
+      "size": 111
+    },
+    {
+      "path": "shaders/world0/shadow.vsh",
+      "sha256": "22d63fd5b936443c1d385bf363c4964beaac67dc57eebd393f681d261d1edafd",
+      "size": 123
+    },
+    {
+      "path": "shaders/world0/shadow_voxels.fsh",
+      "sha256": "fe30c91e9a8c7de9e26f4f8ffd19c9428465f827220a0cb93de65e8b272311fc",
+      "size": 116
+    },
+    {
+      "path": "shaders/world0/shadow_voxels.vsh",
+      "sha256": "a433d3242c3a45df381a743e70300e1c1036bb502314ae91eaed2201ce3ac317",
+      "size": 114
+    },
+    {
+      "path": "shaders/world0/shadowcomp.csh",
+      "sha256": "a55d1c19d6f3b4f2019efe0bf4ca5c53e5f11b6b0e0416f482ce1f9053d97192",
+      "size": 132
+    },
+    {
+      "path": "shaders/world0/voxy.json",
+      "sha256": "c7a804a137ef1c7fad815e4b19cfb5bba9754dcb5aae66e5369308a5b294d1d1",
+      "size": 29
+    },
+    {
+      "path": "shaders/world0/voxy_opaque.glsl",
+      "sha256": "872c07fd88845251e9854b34ad5cc0dc7294e5eaeae489929705faba25cd131d",
+      "size": 103
+    },
+    {
+      "path": "shaders/world0/voxy_translucent.glsl",
+      "sha256": "764fe6e7061527124b7b321f02cc9ebb745063d3f29b0a50473cfc3b2ccb8b2e",
+      "size": 113
+    }
+  ],
+  "pack_name": "ComplementaryReimagined_r5.8.1 + EuphoriaPatches_1.9.3"
+}
