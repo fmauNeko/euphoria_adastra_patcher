@@ -1,0 +1,8 @@
+# OMO
+.omo/
+.ignore
+
+# Python scaffolding artifacts
+dist/
+__pycache__/
+.pytest_cache/

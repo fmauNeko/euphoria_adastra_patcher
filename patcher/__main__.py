@@ -1,0 +1,199 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from typing import Final, TypeAlias
+
+from patcher.baseline import verify, write as write_baseline
+from patcher.document import DocumentError, write_documents
+from patcher.engine import OpError, PackError, apply, check
+from patcher.glslcheck import ValidationReport, validate
+from patcher.manifest import ManifestError, load_manifest
+
+
+DEFAULT_PACK: Final = Path("ComplementaryReimagined_r5.8.1 + EuphoriaPatches_1.9.3")
+DEFAULT_OUT: Final = Path(
+    "dist/ComplementaryReimagined_r5.8.1 + EuphoriaPatches_1.9.3 + AdAstra",
+)
+MANIFEST_PATH: Final = Path("patches/manifest.toml")
+BASELINE_PATH: Final = Path("patches/baseline.json")
+JsonValue: TypeAlias = (
+    str | int | float | bool | None | list["JsonValue"] | dict[str, "JsonValue"]
+)
+
+
+def _not_implemented(_args: argparse.Namespace) -> int:
+    print("not implemented", file=sys.stderr)
+    return 2
+
+
+def _load_baseline() -> dict[str, JsonValue]:
+    with BASELINE_PATH.open("rb") as handle:
+        baseline = json.load(handle)
+    if not isinstance(baseline, dict):
+        raise PackError("baseline must be a JSON object")
+    return baseline
+
+
+def _apply_command(args: argparse.Namespace) -> int:
+    try:
+        manifest = load_manifest(MANIFEST_PATH)
+        apply(args.pack, manifest, args.out)
+    except (ManifestError, OpError, PackError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    return 0
+
+
+def _check_command(args: argparse.Namespace) -> int:
+    try:
+        manifest = load_manifest(MANIFEST_PATH)
+        report = check(args.pack, manifest)
+    except (ManifestError, OpError, PackError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 1
+
+    id_width = max((len(result.op_id) for result in report.results), default=len("op id"))
+    id_width = max(id_width, len("op id"))
+    print(f"{'op id':<{id_width}} | status")
+    print(f"{'-' * id_width}-+-----------------")
+    for result in report.results:
+        print(f"{result.op_id:<{id_width}} | {result.status}")
+    if not report.all_ok:
+        return 1
+    if not args.deep:
+        return 0
+
+    try:
+        with TemporaryDirectory(prefix="adastra-patcher-") as temporary:
+            output = Path(temporary) / "applied"
+            apply(args.pack, manifest, output)
+            validation = validate(output)
+    except (OpError, PackError, OSError, UnicodeError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    return _print_validation(validation)
+
+
+def _print_validation(report: ValidationReport) -> int:
+    for diagnostic in report.diagnostics:
+        print(diagnostic, file=sys.stderr)
+    if not report.all_ok:
+        return 1
+    print(
+        "GLSL validation ok: "
+        f"{report.shader_file_count} shader files, "
+        f"{report.wrapper_file_count} generated wrappers, "
+        f"{report.consumed_macro_count} consumed ADASTRA macros",
+    )
+    return 0
+
+
+def _validate_command(args: argparse.Namespace) -> int:
+    try:
+        report = validate(args.dist)
+    except (OSError, UnicodeError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    return _print_validation(report)
+
+
+def _verify_base_command(args: argparse.Namespace) -> int:
+    try:
+        baseline = _load_baseline()
+        report = verify(args.pack, baseline)
+    except (OSError, PackError) as error:
+        print(error, file=sys.stderr)
+        return 1
+
+    if not report.pack_name_matches:
+        print(
+            f"baseline pack name does not match pack folder name: {baseline['pack_name']!r}",
+            file=sys.stderr,
+        )
+
+    path_width = max((len(result.path) for result in report.results), default=len("path"))
+    path_width = max(path_width, len("path"))
+    print(f"{'path':<{path_width}} | status")
+    print(f"{'-' * path_width}-+-----------------")
+    for result in report.results:
+        print(f"{result.path:<{path_width}} | {result.status}")
+    return 0 if report.all_ok else 1
+
+
+def _baseline_command(args: argparse.Namespace) -> int:
+    if not args.write:
+        print("not implemented", file=sys.stderr)
+        return 2
+    try:
+        manifest = load_manifest(MANIFEST_PATH)
+        write_baseline(args.pack, manifest, BASELINE_PATH)
+    except (ManifestError, OpError, PackError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    return 0
+
+
+def _document_command(_args: argparse.Namespace) -> int:
+    try:
+        write_documents(
+            MANIFEST_PATH,
+            BASELINE_PATH,
+            Path("docs/PATCHES.md"),
+            Path("README.md"),
+        )
+    except (DocumentError, ManifestError, OSError, UnicodeError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    return 0
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="patcher")
+    subparsers = parser.add_subparsers(dest="command")
+
+    apply_parser = subparsers.add_parser("apply")
+    apply_parser.add_argument("--pack", type=Path, default=DEFAULT_PACK)
+    apply_parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    apply_parser.set_defaults(handler=_apply_command)
+
+    check_parser = subparsers.add_parser("check")
+    check_parser.add_argument("--pack", type=Path, default=DEFAULT_PACK)
+    check_parser.add_argument("--deep", action="store_true")
+    check_parser.set_defaults(handler=_check_command)
+
+    validate_parser = subparsers.add_parser("validate")
+    validate_parser.add_argument("--dist", type=Path, required=True)
+    validate_parser.set_defaults(handler=_validate_command)
+
+    verify_base_parser = subparsers.add_parser("verify-base")
+    verify_base_parser.add_argument("--pack", type=Path, default=DEFAULT_PACK)
+    verify_base_parser.set_defaults(handler=_verify_base_command)
+
+    baseline_parser = subparsers.add_parser("baseline")
+    baseline_parser.add_argument("--pack", type=Path, default=DEFAULT_PACK)
+    baseline_parser.add_argument("--write", action="store_true")
+    baseline_parser.set_defaults(handler=_baseline_command)
+
+    document_parser = subparsers.add_parser("document")
+    document_parser.set_defaults(handler=_document_command)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+
+    if getattr(args, "handler", None) is None:
+        parser.print_usage()
+        return 0
+
+    return args.handler(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

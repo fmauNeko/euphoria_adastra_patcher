@@ -1,0 +1,8 @@
+[project]
+name = "euphoria-adastra-patcher"
+version = "0.0.0"
+description = "Scaffolding for the Ad Astra dimension preset patcher."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
