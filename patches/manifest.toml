@@ -385,6 +385,48 @@ insertion = '''    #if defined ADASTRA_PRESET && (ADASTRA_WEATHER_RAIN_ENABLED =
     #endif'''
 
 [[op]]
+id = "gate-adastra-dry-weather-side-channels"
+type = "insert_after"
+target = "shaders/lib/common.glsl"
+rationale = "Presets with neither rain nor snow must neutralize Overworld weather scalars so hidden precipitation cannot keep wetness, lighting, fog, lightning, or flare side channels active; snow-enabled Mars and Glacio retain those atmospheric responses."
+science_ref = "SCIENCE.md#weather"
+anchor = "float invRainFactorDynamic = 1.0 - rainFactorDynamic;"
+insertion = '''    #if defined ADASTRA_PRESET && ADASTRA_WEATHER_RAIN_ENABLED == 0 && ADASTRA_WEATHER_SNOW_ENABLED == 0
+        #define rainFactor 0.0
+        #define rainFactor2 0.0
+        #define wetness 0.0
+        #define inRainy 0.0
+        #define rainStrength 0.0
+        #define rainFactorDynamic 0.0
+        #define wetnessDynamic 0.0
+        #define rainStrengthDynamic 0.0
+        #define invRainFactor 1.0
+        #define invRainFactorDynamic 1.0
+    #endif'''
+
+[[op]]
+id = "gate-adastra-rain-puddles"
+type = "replace_once"
+target = "shaders/program/gbuffers_terrain.glsl"
+rationale = "Rain-disabled presets must not retain rain puddles when snow remains enabled; gate the rain-only terrain path without changing normal Overworld or snow atmospheric shading."
+science_ref = "SCIENCE.md#weather"
+anchor = "#if RAIN_PUDDLES >= 1 && defined OVERWORLD"
+replacement = "#if RAIN_PUDDLES >= 1 && defined OVERWORLD && (!defined ADASTRA_PRESET || ADASTRA_WEATHER_RAIN_ENABLED != 0)"
+
+[[op]]
+id = "gate-adastra-rain-water-ripples"
+type = "replace_once"
+target = "shaders/lib/materials/specificMaterials/translucents/water.glsl"
+rationale = "Rain-disabled presets must not perturb water normals with rain-only puddle ripples, including snow-enabled Mars and Glacio; non-preset dimensions preserve the original multiplier."
+science_ref = "SCIENCE.md#weather"
+anchor = "            float pNormalMult = 0.02 * rainFactor * inRainy * pow2(lmCoordM.y);"
+replacement = '''            #if defined ADASTRA_PRESET && ADASTRA_WEATHER_RAIN_ENABLED == 0
+                float pNormalMult = 0.0;
+            #else
+                float pNormalMult = 0.02 * rainFactor * inRainy * pow2(lmCoordM.y);
+            #endif'''
+
+[[op]]
 id = "gate-adastra-clouds"
 type = "insert_after"
 target = "shaders/lib/atmospherics/clouds/mainClouds.glsl"
@@ -394,6 +436,19 @@ anchor = "    vec4 clouds = vec4(0.0);"
 insertion = '''    #if defined ADASTRA_PRESET && ADASTRA_CLOUDS_ENABLED == 0
         return vec4(0.0);
     #endif'''
+
+[[op]]
+id = "gate-adastra-cloud-shadows"
+type = "insert_after"
+target = "shaders/lib/lighting/cloudShadows.glsl"
+rationale = "Cloudless Ad Astra presets must disable both visible cloud rendering and its independent sun-projected shadow consumer; Glacio keeps both because its preset enables clouds."
+science_ref = "SCIENCE.md#clouds"
+anchor = '''        #ifndef OVERWORLD
+            return 1.0;
+        #endif'''
+insertion = '''        #if defined ADASTRA_PRESET && ADASTRA_CLOUDS_ENABLED == 0
+            return 1.0;
+        #endif'''
 
 [[op]]
 id = "gate-adastra-aurora"
