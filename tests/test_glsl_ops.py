@@ -236,7 +236,7 @@ def test_todo7_preset_branches_preserve_original_overworld_payload(tmp_path: Pat
             "            lightColorMult = mix(lightColorMult, dot(lightColorMult, vec3(0.33333)) * rainLightMult, rainFactor);",
         )),
     )
-    sky_names = "skyColorTweaked skyColorM skyColorM2 noonUpSkyColor noonMiddleSkyColor noonDownSkyColor sunsetUpSkyColor sunsetMiddleSkyColor sunsetDownSkyColor dayUpSkyColor dayMiddleSkyColor dayDownSkyColor nightColFactor nightUpSkyColor nightMiddleSkyColor nightDownSkyColor".split()
+    sky_names = "skyColorTweaked skyColorM skyColorM2 noonUpSkyColor noonMiddleSkyColor noonDownSkyColor sunsetUpSkyColor sunsetMiddleSkyColor sunsetDownSkyColorP sunsetDownSkyColor dayUpSkyColor dayMiddleSkyColor dayDownSkyColor nightColFactor nightUpSkyColor nightMiddleSkyColor nightDownSkyColor".split()
 
     # When: each Todo 7 output file is inspected at its new branch split.
     for relative_path, original_lines in expected_payload:

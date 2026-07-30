@@ -728,6 +728,7 @@ vec3 GetNightNebula(vec3 viewPos, float VdotU, float VdotS) {
 
         vec3 sunsetUpSkyColor     = ADASTRA_SUNSET_TINT;
         vec3 sunsetMiddleSkyColor = ADASTRA_SUNSET_TINT;
+        vec3 sunsetDownSkyColorP  = ADASTRA_SUNSET_TINT;
         vec3 sunsetDownSkyColor   = ADASTRA_SUNSET_TINT;
 
         vec3 dayUpSkyColor     = mix(noonUpSkyColor, sunsetUpSkyColor, invNoonFactor2);

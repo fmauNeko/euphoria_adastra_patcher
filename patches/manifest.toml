@@ -515,6 +515,7 @@ replacement = '''    #if defined ADASTRA_PRESET
 
         vec3 sunsetUpSkyColor     = ADASTRA_SUNSET_TINT;
         vec3 sunsetMiddleSkyColor = ADASTRA_SUNSET_TINT;
+        vec3 sunsetDownSkyColorP  = ADASTRA_SUNSET_TINT;
         vec3 sunsetDownSkyColor   = ADASTRA_SUNSET_TINT;
 
         vec3 dayUpSkyColor     = mix(noonUpSkyColor, sunsetUpSkyColor, invNoonFactor2);
