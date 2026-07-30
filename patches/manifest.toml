@@ -385,6 +385,7 @@ insertion = '''    #if defined ADASTRA_PRESET && (ADASTRA_WEATHER_RAIN_ENABLED =
     #endif'''
 
 [[op]]
+# Ordering precondition: the dry-weather macro overrides must stay after every declaration they shadow; see test_weather_macro_override_ordering.
 id = "gate-adastra-dry-weather-side-channels"
 type = "insert_after"
 target = "shaders/lib/common.glsl"
