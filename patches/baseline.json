@@ -61,9 +61,24 @@
       "size": 52075
     },
     {
+      "path": "shaders/lib/lighting/cloudShadows.glsl",
+      "sha256": "412f1fe931f9fca40a765ce49f8cb456286b04824eb1d79e7223e0f26beaf069",
+      "size": 4323
+    },
+    {
+      "path": "shaders/lib/materials/specificMaterials/translucents/water.glsl",
+      "sha256": "e92fdbb06d4f442622e28235bd77bb2ad20a50a1db725d532e8e3c4db907188e",
+      "size": 14578
+    },
+    {
       "path": "shaders/program/gbuffers_skybasic.glsl",
       "sha256": "d143bcc96e6e21cbe01a6085155eeddf374d02f009ed509b6fdc1694ab58134c",
       "size": 9978
+    },
+    {
+      "path": "shaders/program/gbuffers_terrain.glsl",
+      "sha256": "66be1afcd30981c02ddf0971cedf5555151263445b807c9ac13d8325577aa142",
+      "size": 27596
     },
     {
       "path": "shaders/program/gbuffers_weather.glsl",

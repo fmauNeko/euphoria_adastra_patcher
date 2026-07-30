@@ -10,8 +10,11 @@ shaders/lib/colors/colorMultipliers.glsl
 shaders/lib/colors/lightAndAmbientColors.glsl
 shaders/lib/colors/skyColors.glsl
 shaders/lib/common.glsl
+shaders/lib/lighting/cloudShadows.glsl
+shaders/lib/materials/specificMaterials/translucents/water.glsl
 shaders/lib/shaderSettings/adAstraPresets.glsl
 shaders/program/gbuffers_skybasic.glsl
+shaders/program/gbuffers_terrain.glsl
 shaders/program/gbuffers_weather.glsl
 shaders/shaders.properties
 shaders/world_glacio/clrwl_gbuffers.fsh
