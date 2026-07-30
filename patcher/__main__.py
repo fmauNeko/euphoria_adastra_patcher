@@ -47,9 +47,6 @@ def _load_baseline() -> dict[str, JsonValue]:
     return baseline
 
 
-def _apply_command(args: argparse.Namespace) -> int:
-    try:
-        manifest = load_manifest(MANIFEST_PATH)
 def _retry_filesystem_operation(operation: FileSystemOperation) -> None:
     for attempt in range(FILESYSTEM_RETRY_ATTEMPTS):
         try:
@@ -62,6 +59,9 @@ def _retry_filesystem_operation(operation: FileSystemOperation) -> None:
             return
 
 
+def _apply_command(args: argparse.Namespace) -> int:
+    try:
+        manifest = load_manifest(MANIFEST_PATH)
         output = args.out.resolve()
         output.parent.mkdir(parents=True, exist_ok=True)
         staging_root = Path(
