@@ -1,0 +1,186 @@
+[
+  {
+    "line": 238,
+    "directive": "program.world0/shadow.enabled=false",
+    "program": "shadow",
+    "world": "world0",
+    "enclosing_condition": "#if SHADOW_QUALITY == -1",
+    "action_taken": "6 conditional counterparts added"
+  },
+  {
+    "line": 239,
+    "directive": "program.world-1/shadow.enabled=false",
+    "program": "shadow",
+    "world": "world-1",
+    "enclosing_condition": "#if SHADOW_QUALITY == -1",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 240,
+    "directive": "program.world1/shadow.enabled=false",
+    "program": "shadow",
+    "world": "world1",
+    "enclosing_condition": "#if SHADOW_QUALITY == -1",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 243,
+    "directive": "program.world0/composite7.enabled=false",
+    "program": "composite7",
+    "world": "world0",
+    "enclosing_condition": "#if FXAA_DEFINE == -1 || FXAA_STRENGTH == -1",
+    "action_taken": "6 conditional counterparts added"
+  },
+  {
+    "line": 244,
+    "directive": "program.world-1/composite7.enabled=false",
+    "program": "composite7",
+    "world": "world-1",
+    "enclosing_condition": "#if FXAA_DEFINE == -1 || FXAA_STRENGTH == -1",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 245,
+    "directive": "program.world1/composite7.enabled=false",
+    "program": "composite7",
+    "world": "world1",
+    "enclosing_condition": "#if FXAA_DEFINE == -1 || FXAA_STRENGTH == -1",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 248,
+    "directive": "program.world0/shadowcomp.enabled=false",
+    "program": "shadowcomp",
+    "world": "world0",
+    "enclosing_condition": "#if COLORED_LIGHTING == 0",
+    "action_taken": "6 conditional counterparts added"
+  },
+  {
+    "line": 249,
+    "directive": "program.world-1/shadowcomp.enabled=false",
+    "program": "shadowcomp",
+    "world": "world-1",
+    "enclosing_condition": "#if COLORED_LIGHTING == 0",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 250,
+    "directive": "program.world1/shadowcomp.enabled=false",
+    "program": "shadowcomp",
+    "world": "world1",
+    "enclosing_condition": "#if COLORED_LIGHTING == 0",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 253,
+    "directive": "program.world1/prepare.enabled=false",
+    "program": "prepare",
+    "world": "world1",
+    "enclosing_condition": "#if (END_CRYSTAL_VORTEX == 0 && DRAGON_DEATH_EFFECT == 0) || !defined IS_IRIS || defined MC_OS_MAC",
+    "action_taken": "no counterpart — legacy world1-only block"
+  },
+  {
+    "line": 256,
+    "directive": "program.world0/prepare.enabled=false",
+    "program": "prepare",
+    "world": "world0",
+    "enclosing_condition": "#if !defined END_PORTAL_BEAM || !defined IS_IRIS || defined MC_OS_MAC",
+    "action_taken": "6 unconditional prepare disables added instead"
+  },
+  {
+    "line": 259,
+    "directive": "program.world0/composite8.enabled=false",
+    "program": "composite8",
+    "world": "world0",
+    "enclosing_condition": "#ifndef RENKO_CUT",
+    "action_taken": "6 conditional counterparts added"
+  },
+  {
+    "line": 260,
+    "directive": "program.world-1/composite8.enabled=false",
+    "program": "composite8",
+    "world": "world-1",
+    "enclosing_condition": "#ifndef RENKO_CUT",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 261,
+    "directive": "program.world1/composite8.enabled=false",
+    "program": "composite8",
+    "world": "world1",
+    "enclosing_condition": "#ifndef RENKO_CUT",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 264,
+    "directive": "program.world0/composite9.enabled=false",
+    "program": "composite9",
+    "world": "world0",
+    "enclosing_condition": "#if LONG_EXPOSURE == 0",
+    "action_taken": "6 conditional counterparts added"
+  },
+  {
+    "line": 265,
+    "directive": "program.world-1/composite9.enabled=false",
+    "program": "composite9",
+    "world": "world-1",
+    "enclosing_condition": "#if LONG_EXPOSURE == 0",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 266,
+    "directive": "program.world1/composite9.enabled=false",
+    "program": "composite9",
+    "world": "world1",
+    "enclosing_condition": "#if LONG_EXPOSURE == 0",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 323,
+    "directive": "program.world0/gbuffers_voxels.enabled=false",
+    "program": "gbuffers_voxels",
+    "world": "world0",
+    "enclosing_condition": "#if defined PHOTONICS && PHOTONICS_VERSION >= 301 && PHOTONICS_LIGHTING_MODE > 0 && !defined MC_OS_MAC && defined IS_IRIS",
+    "action_taken": "6 conditional counterparts added"
+  },
+  {
+    "line": 324,
+    "directive": "program.world-1/gbuffers_voxels.enabled=false",
+    "program": "gbuffers_voxels",
+    "world": "world-1",
+    "enclosing_condition": "#if defined PHOTONICS && PHOTONICS_VERSION >= 301 && PHOTONICS_LIGHTING_MODE > 0 && !defined MC_OS_MAC && defined IS_IRIS",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 325,
+    "directive": "program.world1/gbuffers_voxels.enabled=false",
+    "program": "gbuffers_voxels",
+    "world": "world1",
+    "enclosing_condition": "#if defined PHOTONICS && PHOTONICS_VERSION >= 301 && PHOTONICS_LIGHTING_MODE > 0 && !defined MC_OS_MAC && defined IS_IRIS",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 326,
+    "directive": "program.world0/shadow_voxels.enabled=false",
+    "program": "shadow_voxels",
+    "world": "world0",
+    "enclosing_condition": "#if defined PHOTONICS && PHOTONICS_VERSION >= 301 && PHOTONICS_LIGHTING_MODE > 0 && !defined MC_OS_MAC && defined IS_IRIS",
+    "action_taken": "6 conditional counterparts added"
+  },
+  {
+    "line": 327,
+    "directive": "program.world-1/shadow_voxels.enabled=false",
+    "program": "shadow_voxels",
+    "world": "world-1",
+    "enclosing_condition": "#if defined PHOTONICS && PHOTONICS_VERSION >= 301 && PHOTONICS_LIGHTING_MODE > 0 && !defined MC_OS_MAC && defined IS_IRIS",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  },
+  {
+    "line": 328,
+    "directive": "program.world1/shadow_voxels.enabled=false",
+    "program": "shadow_voxels",
+    "world": "world1",
+    "enclosing_condition": "#if defined PHOTONICS && PHOTONICS_VERSION >= 301 && PHOTONICS_LIGHTING_MODE > 0 && !defined MC_OS_MAC && defined IS_IRIS",
+    "action_taken": "no counterpart — covered by world0-anchored block"
+  }
+]
