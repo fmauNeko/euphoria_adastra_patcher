@@ -6,7 +6,7 @@
 ## Baseline snapshot
 
 - Pack folder: `ComplementaryReimagined_r5.8.1 + EuphoriaPatches_1.9.3`
-- Tracked files: 103
+- Tracked files: 106
 
 | Path | Size | SHA-256 |
 | --- | ---: | --- |
@@ -22,7 +22,10 @@
 | `shaders/lib/colors/lightAndAmbientColors.glsl` | 5857 | `07a94fc41c031bf770f018bef59927c33ff16c3102a66640eedda88363840c38` |
 | `shaders/lib/colors/skyColors.glsl` | 4192 | `0bafc4525a7bc51d64d6c1769e207eda00154167ce9219149d32d7efec699cad` |
 | `shaders/lib/common.glsl` | 52075 | `b759664b830a4eb97c83336cb7fa255a62255b91a3147f247a95477fce31aa88` |
+| `shaders/lib/lighting/cloudShadows.glsl` | 4323 | `412f1fe931f9fca40a765ce49f8cb456286b04824eb1d79e7223e0f26beaf069` |
+| `shaders/lib/materials/specificMaterials/translucents/water.glsl` | 14578 | `e92fdbb06d4f442622e28235bd77bb2ad20a50a1db725d532e8e3c4db907188e` |
 | `shaders/program/gbuffers_skybasic.glsl` | 9978 | `d143bcc96e6e21cbe01a6085155eeddf374d02f009ed509b6fdc1694ab58134c` |
+| `shaders/program/gbuffers_terrain.glsl` | 27596 | `66be1afcd30981c02ddf0971cedf5555151263445b807c9ac13d8325577aa142` |
 | `shaders/program/gbuffers_weather.glsl` | 5867 | `2d29a5ca8cac9080c2ae3b300e0188af0b0b88f13499190cdda4692c8aa345a1` |
 | `shaders/shaders.properties` | 70001 | `80fbd89cb152f0d8876b6ec16a77d48bd0f3f7546c3c166ea38da4ca4a516e16` |
 | `shaders/world0/clrwl_gbuffers.fsh` | 160 | `3ec27c2eeb23d8fe698f3f9dd92a81a9505e756b18062a6a3c85e7bfadd6bc95` |
@@ -511,7 +514,79 @@ add_lines:
     #endif
 ```
 
-### 14. `gate-adastra-clouds`
+### 14. `gate-adastra-dry-weather-side-channels`
+
+- **Type:** `insert_after`
+- **Target:** `shaders/lib/common.glsl`
+- **Rationale:** Presets with neither rain nor snow must neutralize Overworld weather scalars so hidden precipitation cannot keep wetness, lighting, fog, lightning, or flare side channels active; snow-enabled Mars and Glacio retain those atmospheric responses.
+- **Science reference:** `SCIENCE.md#weather`
+
+#### Anchor excerpt
+
+```glsl
+float invRainFactorDynamic = 1.0 - rainFactorDynamic;
+```
+
+#### Injected payload
+
+```glsl
+    #if defined ADASTRA_PRESET && ADASTRA_WEATHER_RAIN_ENABLED == 0 && ADASTRA_WEATHER_SNOW_ENABLED == 0
+        #define rainFactor 0.0
+        #define rainFactor2 0.0
+        #define wetness 0.0
+        #define inRainy 0.0
+        #define rainStrength 0.0
+        #define rainFactorDynamic 0.0
+        #define wetnessDynamic 0.0
+        #define rainStrengthDynamic 0.0
+        #define invRainFactor 1.0
+        #define invRainFactorDynamic 1.0
+    #endif
+```
+
+### 15. `gate-adastra-rain-puddles`
+
+- **Type:** `replace_once`
+- **Target:** `shaders/program/gbuffers_terrain.glsl`
+- **Rationale:** Rain-disabled presets must not retain rain puddles when snow remains enabled; gate the rain-only terrain path without changing normal Overworld or snow atmospheric shading.
+- **Science reference:** `SCIENCE.md#weather`
+
+#### Anchor excerpt
+
+```glsl
+#if RAIN_PUDDLES >= 1 && defined OVERWORLD
+```
+
+#### Injected payload
+
+```glsl
+#if RAIN_PUDDLES >= 1 && defined OVERWORLD && (!defined ADASTRA_PRESET || ADASTRA_WEATHER_RAIN_ENABLED != 0)
+```
+
+### 16. `gate-adastra-rain-water-ripples`
+
+- **Type:** `replace_once`
+- **Target:** `shaders/lib/materials/specificMaterials/translucents/water.glsl`
+- **Rationale:** Rain-disabled presets must not perturb water normals with rain-only puddle ripples, including snow-enabled Mars and Glacio; non-preset dimensions preserve the original multiplier.
+- **Science reference:** `SCIENCE.md#weather`
+
+#### Anchor excerpt
+
+```glsl
+            float pNormalMult = 0.02 * rainFactor * inRainy * pow2(lmCoordM.y);
+```
+
+#### Injected payload
+
+```glsl
+            #if defined ADASTRA_PRESET && ADASTRA_WEATHER_RAIN_ENABLED == 0
+                float pNormalMult = 0.0;
+            #else
+                float pNormalMult = 0.02 * rainFactor * inRainy * pow2(lmCoordM.y);
+            #endif
+```
+
+### 17. `gate-adastra-clouds`
 
 - **Type:** `insert_after`
 - **Target:** `shaders/lib/atmospherics/clouds/mainClouds.glsl`
@@ -532,7 +607,30 @@ add_lines:
     #endif
 ```
 
-### 15. `gate-adastra-aurora`
+### 18. `gate-adastra-cloud-shadows`
+
+- **Type:** `insert_after`
+- **Target:** `shaders/lib/lighting/cloudShadows.glsl`
+- **Rationale:** Cloudless Ad Astra presets must disable both visible cloud rendering and its independent sun-projected shadow consumer; Glacio keeps both because its preset enables clouds.
+- **Science reference:** `SCIENCE.md#clouds`
+
+#### Anchor excerpt
+
+```glsl
+        #ifndef OVERWORLD
+...
+        #endif
+```
+
+#### Injected payload
+
+```glsl
+        #if defined ADASTRA_PRESET && ADASTRA_CLOUDS_ENABLED == 0
+            return 1.0;
+        #endif
+```
+
+### 19. `gate-adastra-aurora`
 
 - **Type:** `insert_after`
 - **Target:** `shaders/lib/atmospherics/auroraBorealisVisibility.glsl`
@@ -553,7 +651,7 @@ add_lines:
     #endif
 ```
 
-### 16. `gate-adastra-rainbow`
+### 20. `gate-adastra-rainbow`
 
 - **Type:** `insert_after`
 - **Target:** `shaders/lib/atmospherics/rainbow.glsl`
@@ -574,7 +672,7 @@ add_lines:
     #endif
 ```
 
-### 17. `gate-adastra-nebula`
+### 21. `gate-adastra-nebula`
 
 - **Type:** `insert_after`
 - **Target:** `shaders/lib/atmospherics/nightNebula.glsl`
@@ -595,7 +693,7 @@ vec3 GetNightNebula(vec3 viewPos, float VdotU, float VdotS) {
     #endif
 ```
 
-### 18. `preset-border-fog`
+### 22. `preset-border-fog`
 
 - **Type:** `replace_once`
 - **Target:** `shaders/lib/atmospherics/fog/mainFog.glsl`
@@ -623,7 +721,7 @@ vec3 GetNightNebula(vec3 viewPos, float VdotU, float VdotS) {
             #elif defined NETHER
 ```
 
-### 19. `preset-atmospheric-fog-density`
+### 23. `preset-atmospheric-fog-density`
 
 - **Type:** `replace_once`
 - **Target:** `shaders/lib/atmospherics/fog/mainFog.glsl`
@@ -645,7 +743,7 @@ vec3 GetNightNebula(vec3 viewPos, float VdotU, float VdotS) {
         #endif
 ```
 
-### 20. `preset-atmospheric-fog-color`
+### 24. `preset-atmospheric-fog-color`
 
 - **Type:** `replace_once`
 - **Target:** `shaders/lib/atmospherics/fog/mainFog.glsl`
@@ -672,7 +770,7 @@ vec3 GetNightNebula(vec3 viewPos, float VdotU, float VdotS) {
             #endif
 ```
 
-### 21. `preset-volumetric-light-multiplier`
+### 25. `preset-volumetric-light-multiplier`
 
 - **Type:** `replace_once`
 - **Target:** `shaders/lib/atmospherics/volumetricLight/volumetricLight.glsl`
@@ -701,7 +799,7 @@ vec3 GetNightNebula(vec3 viewPos, float VdotU, float VdotS) {
         vec3 vlColor = lightColor;
 ```
 
-### 22. `override-adastra-sky-colors`
+### 26. `override-adastra-sky-colors`
 
 - **Type:** `replace_once`
 - **Target:** `shaders/lib/colors/skyColors.glsl`
@@ -742,7 +840,7 @@ vec3 GetNightNebula(vec3 viewPos, float VdotU, float VdotS) {
     #elif defined OVERWORLD
 ```
 
-### 23. `override-adastra-light-and-ambient-colors`
+### 27. `override-adastra-light-and-ambient-colors`
 
 - **Type:** `replace_once`
 - **Target:** `shaders/lib/colors/lightAndAmbientColors.glsl`
@@ -823,7 +921,7 @@ vec3 GetNightNebula(vec3 viewPos, float VdotU, float VdotS) {
     #elif defined OVERWORLD
 ```
 
-### 24. `override-adastra-light-color-multiplier`
+### 28. `override-adastra-light-color-multiplier`
 
 - **Type:** `replace_once`
 - **Target:** `shaders/lib/colors/colorMultipliers.glsl`
@@ -847,7 +945,7 @@ vec3 GetNightNebula(vec3 viewPos, float VdotU, float VdotS) {
             vec3 morningLightMult = vec3(LIGHT_MORNING_R, LIGHT_MORNING_G, LIGHT_MORNING_B) * LIGHT_MORNING_I;
 ```
 
-### 25. `override-adastra-stars`
+### 29. `override-adastra-stars`
 
 - **Type:** `replace_once`
 - **Target:** `shaders/lib/atmospherics/stars.glsl`
@@ -896,7 +994,7 @@ vec3 GetNightNebula(vec3 viewPos, float VdotU, float VdotS) {
     #endif
 ```
 
-### 26. `override-adastra-sun-and-moon`
+### 30. `override-adastra-sun-and-moon`
 
 - **Type:** `replace_once`
 - **Target:** `shaders/program/gbuffers_skybasic.glsl`
@@ -997,7 +1095,7 @@ vec3 GetNightNebula(vec3 viewPos, float VdotU, float VdotS) {
 ... 16 more lines, see the generated file `shaders/program/gbuffers_skybasic.glsl`
 ```
 
-### 27. `override-adastra-sun-angle`
+### 31. `override-adastra-sun-angle`
 
 - **Type:** `replace_once`
 - **Target:** `shaders/lib/common.glsl`
