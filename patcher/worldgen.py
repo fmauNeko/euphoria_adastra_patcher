@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import re
 import shutil
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from patcher.engine import OpError, _insert_after, _read_document, _write_document
+from patcher.engine import OpError, _TextDocument, _insert_after, _read_document, _write_document
 from patcher.manifest import GenerateWorldFoldersOp, RemapDimensionPropertiesOp
 
 
@@ -22,6 +23,12 @@ _REMAP_BANNER: Final = (
 )
 
 
+@dataclass(frozen=True, slots=True)
+class _WorldSource:
+    path: Path
+    contains_overworld_define: bool
+
+
 def _single_line_index(lines: list[str], expected: str, op_id: str) -> int:
     indices = [index for index, line in enumerate(lines) if line == expected]
     if len(indices) != 1:
@@ -32,7 +39,10 @@ def _single_line_index(lines: list[str], expected: str, op_id: str) -> int:
     return indices[0]
 
 
-def generate_world_folders(pack_root: Path, op: GenerateWorldFoldersOp) -> None:
+def _validated_world_sources(
+    pack_root: Path,
+    op: GenerateWorldFoldersOp,
+) -> tuple[Path, tuple[_WorldSource, ...]]:
     source_root = pack_root / op.source_folder
     if not source_root.is_dir():
         raise OpError(op.id, f"source folder does not exist: {op.source_folder}")
@@ -53,34 +63,54 @@ def generate_world_folders(pack_root: Path, op: GenerateWorldFoldersOp) -> None:
         destination_root = source_root.parent / folder
         if destination_root.exists():
             raise OpError(op.id, f"generated folder already exists: {destination_root.as_posix()}")
+
+    validated_sources: list[_WorldSource] = []
+    for source in source_files:
+        document = _read_document(source, op.id)
+        anchor_count = document.text.splitlines().count(_OVERWORLD_DEFINE)
+
+        if source.suffix in _WRAPPER_SUFFIXES and anchor_count != 1:
+            raise OpError(
+                op.id,
+                f"wrapper {source.as_posix()} must contain one {_OVERWORLD_DEFINE!r} line; "
+                f"found {anchor_count}",
+            )
+        if anchor_count > 1:
+            raise OpError(
+                op.id,
+                f"source {source.as_posix()} contains {_OVERWORLD_DEFINE!r} {anchor_count} times",
+            )
+        validated_sources.append(_WorldSource(source, anchor_count == 1))
+
+    return source_root, tuple(validated_sources)
+
+
+def validate_generate_world_folders(pack_root: Path, op: GenerateWorldFoldersOp) -> None:
+    _validated_world_sources(pack_root, op)
+
+
+def generate_world_folders(pack_root: Path, op: GenerateWorldFoldersOp) -> None:
+    source_root, source_files = _validated_world_sources(pack_root, op)
+    for folder, defines in sorted(op.folders.items()):
+        destination_root = source_root.parent / folder
         destination_root.mkdir(parents=True)
         marker_lines = f"#define ADASTRA_PRESET 1\n#define {defines[0]} 1"
 
         for source in source_files:
-            destination = destination_root / source.name
-            shutil.copyfile(source, destination)
-            document = _read_document(destination, op.id)
-            anchor_count = document.text.splitlines().count(_OVERWORLD_DEFINE)
-
-            if source.suffix in _WRAPPER_SUFFIXES and anchor_count != 1:
-                raise OpError(
-                    op.id,
-                    f"wrapper {source.as_posix()} must contain one {_OVERWORLD_DEFINE!r} line; "
-                    f"found {anchor_count}",
-                )
-            if anchor_count == 1:
+            destination = destination_root / source.path.name
+            shutil.copyfile(source.path, destination)
+            if source.contains_overworld_define:
+                document = _read_document(destination, op.id)
                 _write_document(
                     document,
                     _insert_after(document.text, _OVERWORLD_DEFINE, marker_lines),
                 )
-            elif anchor_count > 1:
-                raise OpError(
-                    op.id,
-                    f"source {source.as_posix()} contains {_OVERWORLD_DEFINE!r} {anchor_count} times",
-                )
 
 
-def remap_dimension_properties(pack_root: Path, op: RemapDimensionPropertiesOp) -> None:
+def _remap_dimension_properties_update(
+    pack_root: Path,
+    op: RemapDimensionPropertiesOp,
+) -> tuple[_TextDocument, str]:
     target = pack_root / op.target
     if not target.is_file():
         raise OpError(op.id, f"target does not exist: {op.target}")
@@ -158,4 +188,13 @@ def remap_dimension_properties(pack_root: Path, op: RemapDimensionPropertiesOp) 
         *rewritten,
         *lines[legacy_branch_index:],
     ]
-    _write_document(document, "\n".join(updated_lines))
+    return document, "\n".join(updated_lines)
+
+
+def validate_remap_dimension_properties(pack_root: Path, op: RemapDimensionPropertiesOp) -> None:
+    _remap_dimension_properties_update(pack_root, op)
+
+
+def remap_dimension_properties(pack_root: Path, op: RemapDimensionPropertiesOp) -> None:
+    document, updated = _remap_dimension_properties_update(pack_root, op)
+    _write_document(document, updated)

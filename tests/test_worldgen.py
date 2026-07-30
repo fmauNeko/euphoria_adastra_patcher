@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import shutil
 from collections.abc import Callable
 from pathlib import Path
 from typing import Final
 
 import pytest
 
-from patcher.engine import OpError, apply
+from patcher.engine import OpError, apply, check
 from patcher.manifest import GenerateWorldFoldersOp, Manifest, load_manifest
 
 
@@ -37,6 +38,22 @@ DIMENSION_IDS: Final = {
     ),
 }
 FixturePack = Callable[[], Path]
+
+
+def _generate_world_folders_manifest() -> Manifest:
+    return Manifest(
+        (
+            GenerateWorldFoldersOp(
+                "generate-test-world",
+                "generate_world_folders",
+                "shaders/world0",
+                "exercise missing wrapper marker",
+                "n/a",
+                {"world_moon": ["DIM_ADASTRA_MOON"]},
+                "shaders/world0",
+            ),
+        ),
+    )
 
 
 @pytest.fixture(scope="module")
@@ -130,19 +147,7 @@ def test_generate_world_folders_names_wrapper_missing_overworld(
     pack = fixture_pack()
     wrapper = pack / "shaders/world0/composite.fsh"
     wrapper.write_bytes(wrapper.read_bytes().replace(b"#define OVERWORLD\r\n", b""))
-    manifest = Manifest(
-        (
-            GenerateWorldFoldersOp(
-                "generate-test-world",
-                "generate_world_folders",
-                "shaders/world0",
-                "exercise missing wrapper marker",
-                "n/a",
-                {"world_moon": ["DIM_ADASTRA_MOON"]},
-                "shaders/world0",
-            ),
-        ),
-    )
+    manifest = _generate_world_folders_manifest()
 
     # When
     with pytest.raises(OpError) as error:
@@ -152,3 +157,44 @@ def test_generate_world_folders_names_wrapper_missing_overworld(
     assert "generate-test-world" in str(error.value)
     assert "composite.fsh" in str(error.value)
     assert "#define OVERWORLD" in str(error.value)
+
+
+def test_check_rejects_wrapper_missing_overworld(
+    fixture_pack: FixturePack,
+) -> None:
+    # Given
+    pack = fixture_pack()
+    wrapper = pack / "shaders/world0/composite.fsh"
+    wrapper.write_bytes(wrapper.read_bytes().replace(b"#define OVERWORLD\r\n", b""))
+
+    # When
+    report = check(pack, _generate_world_folders_manifest())
+
+    # Then
+    result = report.results[0]
+    assert result.status == "content-mismatch"
+    assert result.detail is not None
+    assert "composite.fsh" in result.detail
+    assert not report.all_ok
+
+
+def test_check_rejects_mutated_real_remap_anchor(tmp_path: Path) -> None:
+    # Given
+    pack = tmp_path / "mutated-real-pack"
+    shutil.copytree(REAL_PACK, pack)
+    target = pack / "shaders/dimension.properties"
+    pristine = target.read_bytes()
+    anchor = b"ad_astra:venus ad_astra:mercury \\\r\n"
+    mutation = b"ad_astra:venus ad_astra:mercuryX \\\r\n"
+    assert pristine.count(anchor) == 1
+    target.write_bytes(pristine.replace(anchor, mutation, 1))
+
+    # When
+    report = check(pack, load_manifest(MANIFEST_PATH))
+
+    # Then
+    result = next(item for item in report.results if item.op_id == "remap-adastra-dimensions")
+    assert result.status == "content-mismatch"
+    assert result.detail is not None
+    assert "ad_astra:mercury=0" in result.detail
+    assert not report.all_ok

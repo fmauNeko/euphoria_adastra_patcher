@@ -20,6 +20,7 @@ CheckStatus: TypeAlias = Literal[
     "missing-target",
     "anchor-not-found",
     "anchor-ambiguous",
+    "content-mismatch",
 ]
 
 
@@ -50,6 +51,7 @@ class CheckResult:
 
     op_id: str
     status: CheckStatus
+    detail: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -197,6 +199,7 @@ def check(pack_dir: str | Path, manifest: Manifest) -> CheckReport:
     results: list[CheckResult] = []
     for op in manifest.ops:
         target = pack / op.target
+        detail: str | None = None
         match op:
             case ReplaceOnceOp() | InsertAfterOp():
                 if not target.is_file():
@@ -206,9 +209,34 @@ def check(pack_dir: str | Path, manifest: Manifest) -> CheckReport:
                     status = _anchor_status(document.text.count(_normalize_newlines(op.anchor)))
             case CreateFileOp():
                 status = "ok"
-            case GenerateWorldFoldersOp() | RemapDimensionPropertiesOp():
-                status = "ok" if target.exists() else "missing-target"
+            case GenerateWorldFoldersOp():
+                from patcher.worldgen import validate_generate_world_folders
+
+                source_root = pack / op.source_folder
+                if not source_root.is_dir():
+                    status = "missing-target"
+                else:
+                    try:
+                        validate_generate_world_folders(pack, op)
+                    except OpError as error:
+                        status = "content-mismatch"
+                        detail = error.detail
+                    else:
+                        status = "ok"
+            case RemapDimensionPropertiesOp():
+                from patcher.worldgen import validate_remap_dimension_properties
+
+                if not target.is_file():
+                    status = "missing-target"
+                else:
+                    try:
+                        validate_remap_dimension_properties(pack, op)
+                    except OpError as error:
+                        status = "content-mismatch"
+                        detail = error.detail
+                    else:
+                        status = "ok"
             case unreachable:
                 assert_never(unreachable)
-        results.append(CheckResult(op.id, status))
+        results.append(CheckResult(op.id, status, detail))
     return CheckReport(tuple(results))
