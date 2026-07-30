@@ -197,3 +197,63 @@ def test_validate_names_wrong_program_include_order(
     assert "[include-order]" in error
     assert "world_moon/composite.fsh:5" in error
     assert "/lib/common.glsl" in error
+
+
+def test_validate_names_overworld_symbol_missing_from_preset_branch(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # Given: an Overworld library branch exports a symbol omitted by its preset sibling.
+    dist = _valid_dist(tmp_path)
+    shaders = dist / "shaders"
+    _write_shader(
+        shaders,
+        "lib/colors/branch.glsl",
+        """#if defined ADASTRA_PRESET
+vec3 sharedColor = vec3(0.0);
+#elif defined OVERWORLD
+vec3 sharedColor = vec3(1.0);
+vec3 omittedColor = vec3(1.0);
+vec3 localColor = vec3(1.0);
+vec3 macroColor = vec3(1.0);
+vec3 programColor = vec3(1.0);
+#endif
+""",
+    )
+    _write_shader(
+        shaders,
+        "lib/atmospherics/consumer.glsl",
+        """vec3 consumeOmittedColor() {
+    return omittedColor;
+}
+""",
+    )
+    _write_shader(
+        shaders,
+        "lib/atmospherics/local.glsl",
+        """#define macroColor vec3(0.0)
+vec3 consumeLocalColors() {
+    vec3 localColor = vec3(0.0);
+    return localColor + macroColor;
+}
+""",
+    )
+    program = shaders / "program/main.glsl"
+    program.write_text(
+        f"{program.read_text(encoding='utf-8')}vec3 programColor = vec3(0.0);\n",
+        encoding="utf-8",
+    )
+
+    # When: standalone validation inspects the branch contract.
+    exit_code = main(["validate", "--dist", str(dist)])
+
+    # Then: one precise diagnostic names the free external consumer only.
+    error = capsys.readouterr().err
+    assert exit_code == 1
+    assert "[branch-symbol-parity]" in error
+    assert "lib/atmospherics/consumer.glsl:2" in error
+    assert "omittedColor" in error
+    assert "lib/colors/branch.glsl" in error
+    assert "localColor" not in error
+    assert "macroColor" not in error
+    assert "programColor" not in error

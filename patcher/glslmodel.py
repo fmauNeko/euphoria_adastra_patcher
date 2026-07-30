@@ -10,6 +10,7 @@ CheckName: TypeAlias = Literal[
     "macro-definition-coverage",
     "include-resolution",
     "macro-completeness",
+    "branch-symbol-parity",
     "include-order",
 ]
 

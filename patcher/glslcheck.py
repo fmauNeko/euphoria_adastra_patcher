@@ -5,6 +5,7 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path, PurePosixPath
 from typing import Final, assert_never
 
+from patcher.glslbranch import branch_symbol_parity_diagnostics
 from patcher.glslmodel import Diagnostic, ValidationReport
 from patcher.glslparse import (
     ADASTRA,
@@ -258,6 +259,7 @@ def validate(dist_dir: str | Path) -> ValidationReport:
     diagnostics.extend(_coverage_diagnostics(sources, wrappers))
     diagnostics.extend(_include_resolution_diagnostics(shader_root, wrappers))
     diagnostics.extend(_completeness_diagnostics(source_by_path, consumed))
+    diagnostics.extend(branch_symbol_parity_diagnostics(sources))
     diagnostics.extend(_include_order_diagnostics(source_by_path, consumed))
     diagnostics.sort(key=lambda diagnostic: (
         diagnostic.path, diagnostic.line, diagnostic.check, diagnostic.message,
