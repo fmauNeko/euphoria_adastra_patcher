@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 import json
 from pathlib import Path
+import shutil
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import mkdtemp, TemporaryDirectory
+from time import sleep
 from typing import Final, TypeAlias
 
 from patcher.baseline import verify, write as write_baseline
@@ -20,9 +23,12 @@ DEFAULT_OUT: Final = Path(
 )
 MANIFEST_PATH: Final = Path("patches/manifest.toml")
 BASELINE_PATH: Final = Path("patches/baseline.json")
+FILESYSTEM_RETRY_ATTEMPTS: Final = 3
+FILESYSTEM_RETRY_DELAY_SECONDS: Final = 0.05
 JsonValue: TypeAlias = (
     str | int | float | bool | None | list["JsonValue"] | dict[str, "JsonValue"]
 )
+FileSystemOperation: TypeAlias = Callable[[], Path | None]
 
 
 def _not_implemented(_args: argparse.Namespace) -> int:
@@ -41,7 +47,45 @@ def _load_baseline() -> dict[str, JsonValue]:
 def _apply_command(args: argparse.Namespace) -> int:
     try:
         manifest = load_manifest(MANIFEST_PATH)
-        apply(args.pack, manifest, args.out)
+def _retry_filesystem_operation(operation: FileSystemOperation) -> None:
+    for attempt in range(FILESYSTEM_RETRY_ATTEMPTS):
+        try:
+            operation()
+        except OSError:
+            if attempt == FILESYSTEM_RETRY_ATTEMPTS - 1:
+                raise
+            sleep(FILESYSTEM_RETRY_DELAY_SECONDS * (2**attempt))
+        else:
+            return
+
+
+        output = args.out.resolve()
+        output.parent.mkdir(parents=True, exist_ok=True)
+        staging_root = Path(
+            mkdtemp(prefix=f".{output.name}.tmp-", dir=output.parent),
+        )
+        cleanup_safe = True
+        try:
+            staged_output = staging_root / "new"
+            previous_output = staging_root / "previous"
+            apply(args.pack, manifest, staged_output)
+            if output.exists() and not output.is_dir():
+                raise PackError(f"output path already exists: {output}")
+            if output.exists():
+                _retry_filesystem_operation(lambda: output.rename(previous_output))
+            try:
+                _retry_filesystem_operation(lambda: staged_output.rename(output))
+            except OSError:
+                if previous_output.exists():
+                    try:
+                        _retry_filesystem_operation(lambda: previous_output.rename(output))
+                    except OSError:
+                        cleanup_safe = False
+                        raise
+                raise
+        finally:
+            if cleanup_safe:
+                _retry_filesystem_operation(lambda: shutil.rmtree(staging_root))
     except (ManifestError, OpError, PackError, OSError) as error:
         print(error, file=sys.stderr)
         return 1
