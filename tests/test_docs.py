@@ -6,12 +6,18 @@ import re
 import subprocess
 import sys
 import tomllib
+from typing import TypeAlias
 
-from patcher.document import load_baseline, render_patches_doc
+import pytest
+
+from patcher.document import DocumentError, load_baseline, render_patches_doc
 from patcher.manifest import load_manifest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+JsonValue: TypeAlias = (
+    str | int | float | bool | None | list["JsonValue"] | dict[str, "JsonValue"]
+)
 
 
 def _run_document() -> bytes:
@@ -49,6 +55,42 @@ def test_patches_doc_drift() -> None:
         "8. **Run `document` and commit.**",
     )
     assert all(step in readme for step in expected_steps)
+
+
+@pytest.mark.parametrize(
+    ("payload", "expected_message"),
+    [
+        ([], "must be a JSON object"),
+        ({"pack_name": 1, "files": []}, "'pack_name' must be a non-empty string"),
+        ({"pack_name": "fixture", "files": {}}, "'files' must be an array"),
+        ({"pack_name": "fixture", "files": [None]}, "file entry 1 must be an object"),
+        (
+            {"pack_name": "fixture", "files": [{"path": "x", "sha256": "y", "size": "1"}]},
+            "file entry 1 must contain path, sha256, and size",
+        ),
+        (
+            {"pack_name": "fixture", "files": [{"path": "../x", "sha256": "y", "size": 1}]},
+            "must be a relative POSIX path",
+        ),
+    ],
+)
+def test_baseline_schema_errors_name_source_file(
+    tmp_path: Path,
+    payload: list[JsonValue] | dict[str, JsonValue],
+    expected_message: str,
+) -> None:
+    # Given
+    baseline_path = tmp_path / "patches" / "baseline.json"
+    baseline_path.parent.mkdir()
+    baseline_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    # When
+    with pytest.raises(DocumentError) as error:
+        load_baseline(baseline_path)
+
+    # Then
+    assert str(baseline_path) in str(error.value)
+    assert expected_message in str(error.value)
 
 
 def test_science_doc() -> None:

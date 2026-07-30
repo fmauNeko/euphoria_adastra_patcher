@@ -218,3 +218,28 @@ def test_unknown_field_is_rejected_with_id(tmp_path: Path) -> None:
 
     assert "unknown-field" in str(error.value)
     assert "unexpected" in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("body", "expected_message"),
+    [
+        ("unexpected = true\n", "unknown top-level field(s)"),
+        ('op = "not-an-array"\n', "'op' must be an array of tables"),
+        ('op = ["not-a-table"]\n', "op <op-1>: each operation must be a TOML table"),
+    ],
+)
+def test_manifest_structure_errors_name_source_file(
+    tmp_path: Path,
+    body: str,
+    expected_message: str,
+) -> None:
+    # Given
+    path = _write_manifest(tmp_path, body)
+
+    # When
+    with pytest.raises(ManifestError) as error:
+        load_manifest(path)
+
+    # Then
+    assert str(path) in str(error.value)
+    assert expected_message in str(error.value)

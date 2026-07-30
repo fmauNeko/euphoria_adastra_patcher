@@ -81,34 +81,44 @@ def write(pack_dir: str | Path, manifest: Manifest, baseline_path: str | Path) -
     return baseline
 
 
-def _baseline_files(baseline: dict[str, Any]) -> list[dict[str, Any]]:
+def _baseline_files(
+    baseline: dict[str, Any],
+    baseline_path: str | Path,
+) -> list[dict[str, Any]]:
     files = baseline.get("files")
     if not isinstance(files, list):
-        raise PackError("baseline: 'files' must be an array")
+        raise PackError(f"baseline {baseline_path}: 'files' must be an array")
     result: list[dict[str, Any]] = []
-    for entry in files:
+    for index, entry in enumerate(files, start=1):
         if not isinstance(entry, dict):
-            raise PackError("baseline: each file entry must be a table")
+            raise PackError(f"baseline {baseline_path}: file entry {index} must be a table")
         path = entry.get("path")
         sha = entry.get("sha256")
         size = entry.get("size")
         if not isinstance(path, str) or not isinstance(sha, str) or not isinstance(size, int):
-            raise PackError("baseline: each file entry must contain string path, string sha256, and integer size")
+            raise PackError(
+                f"baseline {baseline_path}: file entry {index} must contain string path, "
+                "string sha256, and integer size",
+            )
         result.append({"path": path, "sha256": sha, "size": size})
     return sorted(result, key=lambda entry: entry["path"])
 
 
-def verify(pack_dir: str | Path, baseline: dict[str, Any]) -> BaselineReport:
+def verify(
+    pack_dir: str | Path,
+    baseline: dict[str, Any],
+    baseline_path: str | Path,
+) -> BaselineReport:
     pack = Path(pack_dir).resolve()
     if not pack.is_dir():
         raise PackError(f"pack directory does not exist: {pack}")
 
     baseline_pack_name = baseline.get("pack_name")
     if not isinstance(baseline_pack_name, str):
-        raise PackError("baseline: 'pack_name' must be a string")
+        raise PackError(f"baseline {baseline_path}: 'pack_name' must be a string")
 
     results: list[BaselineResult] = []
-    for entry in _baseline_files(baseline):
+    for entry in _baseline_files(baseline, baseline_path):
         relative_path = entry["path"]
         absolute_path = pack / Path(relative_path)
         if not absolute_path.exists():

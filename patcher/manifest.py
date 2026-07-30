@@ -270,19 +270,24 @@ def load_manifest(path: str | Path) -> Manifest:
             raise ManifestError(f"invalid TOML in {manifest_path}: {error}") from error
 
     if not isinstance(parsed, dict):
-        raise ManifestError("manifest root must be a TOML table")
+        raise ManifestError(f"manifest {manifest_path}: root must be a TOML table")
     unknown = sorted(set(parsed) - {"op"})
     if unknown:
-        raise ManifestError(f"manifest: unknown top-level field(s): {', '.join(unknown)}")
+        raise ManifestError(
+            f"manifest {manifest_path}: unknown top-level field(s): {', '.join(unknown)}",
+        )
     raw_ops = parsed.get("op", [])
     if not isinstance(raw_ops, list):
-        raise ManifestError("manifest: 'op' must be an array of tables")
+        raise ManifestError(f"manifest {manifest_path}: 'op' must be an array of tables")
 
     ops: list[ManifestOp] = []
     seen_ids: set[str] = set()
     for index, raw_op in enumerate(raw_ops, start=1):
         if not isinstance(raw_op, dict):
-            raise ManifestError(f"op <op-{index}>: each operation must be a TOML table")
+            raise ManifestError(
+                f"manifest {manifest_path}: op <op-{index}>: "
+                "each operation must be a TOML table",
+            )
         op = _parse_op(raw_op, index)
         if op.id in seen_ids:
             raise ManifestError(f"op {op.id!r}: duplicated id")

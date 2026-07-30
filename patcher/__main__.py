@@ -38,9 +38,12 @@ def _not_implemented(_args: argparse.Namespace) -> int:
 
 def _load_baseline() -> dict[str, JsonValue]:
     with BASELINE_PATH.open("rb") as handle:
-        baseline = json.load(handle)
+        try:
+            baseline = json.load(handle)
+        except json.JSONDecodeError as error:
+            raise PackError(f"baseline {BASELINE_PATH}: invalid JSON: {error}") from error
     if not isinstance(baseline, dict):
-        raise PackError("baseline must be a JSON object")
+        raise PackError(f"baseline {BASELINE_PATH}: must be a JSON object")
     return baseline
 
 
@@ -148,14 +151,15 @@ def _validate_command(args: argparse.Namespace) -> int:
 def _verify_base_command(args: argparse.Namespace) -> int:
     try:
         baseline = _load_baseline()
-        report = verify(args.pack, baseline)
+        report = verify(args.pack, baseline, BASELINE_PATH)
     except (OSError, PackError) as error:
         print(error, file=sys.stderr)
         return 1
 
     if not report.pack_name_matches:
         print(
-            f"baseline pack name does not match pack folder name: {baseline['pack_name']!r}",
+            f"baseline {BASELINE_PATH}: pack name does not match pack folder name: "
+            f"{baseline['pack_name']!r}",
             file=sys.stderr,
         )
 
