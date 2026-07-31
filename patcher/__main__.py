@@ -10,6 +10,7 @@ from tempfile import mkdtemp, TemporaryDirectory
 from time import sleep
 from typing import Final, TypeAlias
 
+from patcher.archive import default_archive_path, write_archive
 from patcher.baseline import verify, write as write_baseline
 from patcher.document import DocumentError, write_documents
 from patcher.engine import OpError, PackError, apply, check
@@ -92,6 +93,20 @@ def _apply_command(args: argparse.Namespace) -> int:
     except (ManifestError, OpError, PackError, OSError) as error:
         print(error, file=sys.stderr)
         return 1
+    return 0
+
+
+def _package_command(args: argparse.Namespace) -> int:
+    archive_path = args.out if args.out is not None else default_archive_path(args.dist)
+    try:
+        report = write_archive(args.dist, archive_path)
+    except (PackError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    print(
+        f"packaged {report.file_count} files and "
+        f"{report.directory_count} directories into {report.archive_path}",
+    )
     return 0
 
 
@@ -207,6 +222,11 @@ def _build_parser() -> argparse.ArgumentParser:
     apply_parser.add_argument("--pack", type=Path, default=DEFAULT_PACK)
     apply_parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     apply_parser.set_defaults(handler=_apply_command)
+
+    package_parser = subparsers.add_parser("package")
+    package_parser.add_argument("--dist", type=Path, default=DEFAULT_OUT)
+    package_parser.add_argument("--out", type=Path, default=None)
+    package_parser.set_defaults(handler=_package_command)
 
     check_parser = subparsers.add_parser("check")
     check_parser.add_argument("--pack", type=Path, default=DEFAULT_PACK)

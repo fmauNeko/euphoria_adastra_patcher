@@ -184,6 +184,14 @@ python -m patcher apply
 
 The command leaves the original pack untouched and writes the patched shader pack to the relative `dist/` directory. Copy that generated pack into the game's `shaderpacks/` directory, then select it through Iris or Oculus.
 
+To ship one file instead of a folder, package the generated tree:
+
+```text
+python -m patcher package
+```
+
+This writes `dist/<patched-pack>.zip` beside the generated folder, never inside it. Drop that `.zip` straight into `shaderpacks/`: Iris loads zipped packs natively and lists them by filename, extension included. The archive keeps `shaders/` at its root, which is the layout Iris resolves first, and it is byte-reproducible, so repackaging an unchanged tree yields an identical file. Use `--dist` to package a different tree and `--out` to choose the archive path.
+
 ## Reproducing a pack update
 
 1. **Drop the new pack version next to the old one.**
