@@ -141,6 +141,12 @@ This is a new file; no textual anchor is used.
 #ifndef INCLUDE_ADASTRA_PRESETS
 #define INCLUDE_ADASTRA_PRESETS
 
+#if defined ADASTRA_PRESET
+    #ifndef EUPHORIA_PATCHES_IS_SPACE_MOD_INSTALLED
+        #define EUPHORIA_PATCHES_IS_SPACE_MOD_INSTALLED
+    #endif
+#endif
+
 #ifdef DIM_ADASTRA_MOON
 // Moon: airless vacuum, Earth-like irradiance, and earthshine floor preserve harsh daylight without atmospheric scattering (SCIENCE.md#moon)
 #define ADASTRA_LIGHT_MULT 1.15
@@ -209,13 +215,7 @@ This is a new file; no textual anchor is used.
 #define ADASTRA_SUNSET_TINT vec3(0.0)
 #define ADASTRA_SUN_SIZE_MULT 1.0
 #define ADASTRA_SUN_VISIBLE 0
-#define ADASTRA_SUN_GLARE_MULT 0.15
-#define ADASTRA_MOON_VISIBLE 0
-#define ADASTRA_STARS_DAYLIGHT 0
-#define ADASTRA_STAR_AMOUNT_OFFSET 0
-#define ADASTRA_STAR_BRIGHTNESS_MULT 0.0
-#define ADASTRA_FOG_COLOR vec3(0.80, 0.50, 0.20)
-... 98 more lines, see the generated file `shaders/lib/shaderSettings/adAstraPresets.glsl`
+... 104 more lines, see the generated file `shaders/lib/shaderSettings/adAstraPresets.glsl`
 ```
 
 ### 2. `include-adastra-presets-in-common`
