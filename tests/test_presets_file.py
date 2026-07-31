@@ -105,3 +105,28 @@ def test_common_includes_presets_before_consumers_and_pinned_values(applied_pack
     assert "#define ADASTRA_SUN_VISIBLE 0" in branches["VENUS"]
     assert "#define ADASTRA_SUN_GLARE_MULT 0.15" in branches["VENUS"]
     assert "#define ADASTRA_LIGHT_COLOR vec3(1.0, 0.62, 0.38)" in branches["GLACIO"]
+
+
+def test_space_mod_define_precedes_sky_consumers(applied_pack: Path) -> None:
+    # Given: the applied preset include and both program paths that reach the three upstream consumers.
+    preset = (applied_pack / PRESET_PATH).read_text(encoding="utf-8")
+    common = (applied_pack / "shaders/lib/common.glsl").read_text(encoding="utf-8")
+    skybasic = (applied_pack / "shaders/program/gbuffers_skybasic.glsl").read_text(encoding="utf-8")
+    skytextured = (applied_pack / "shaders/program/gbuffers_skytextured.glsl").read_text(encoding="utf-8")
+
+    # When: the preset macro gate and concrete include order are inspected.
+    expected_gate = """#if defined ADASTRA_PRESET
+    #ifndef EUPHORIA_PATCHES_IS_SPACE_MOD_INSTALLED
+        #define EUPHORIA_PATCHES_IS_SPACE_MOD_INSTALLED
+    #endif
+#endif"""
+
+    # Then: preset programs safely define the upstream switch before sky.glsl and the textured-sky consumer.
+    assert expected_gate in preset
+    assert '#include "/lib/shaderSettings/adAstraPresets.glsl"' in common
+    assert skybasic.index('#include "/lib/common.glsl"') < skybasic.index(
+        '#include "/lib/atmospherics/sky.glsl"',
+    )
+    assert skytextured.index('#include "/lib/common.glsl"') < skytextured.index(
+        "#ifdef EUPHORIA_PATCHES_IS_SPACE_MOD_INSTALLED",
+    )
